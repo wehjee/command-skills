@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Features — Skills · Plugins · Commands</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #F5F0EB;
+    --surface:   #FDFAF7;
+    --border:    #E2D9CF;
+    --dark:      #1A1714;
+    --mid:       #6B6560;
+    --light:     #9C9490;
+    --skills:    #C96442;
+    --plugins:   #5B7FA6;
+    --commands:  #5A7A5E;
+    --skills-bg:   rgba(201,100,66,0.08);
+    --plugins-bg:  rgba(91,127,166,0.08);
+    --commands-bg: rgba(90,122,94,0.08);
+    --radius: 12px;
+  }
+
+  body {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--dark);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 48px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+  }
+
+  .nav-logo svg { width: 28px; height: 28px; }
+
+  .nav-logo span {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--dark);
+  }
+
+  .nav-tag { font-size: 12px; color: var(--mid); }
+
+  .hero {
+    padding: 72px 48px 48px;
+    max-width: 960px;
+    margin: 0 auto;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .hero-eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--skills);
+    margin-bottom: 18px;
+    font-weight: 500;
+  }
+
+  .hero h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(30px, 5vw, 52px);
+    font-weight: 400;
+    line-height: 1.1;
+    color: var(--dark);
+    margin-bottom: 18px;
+    letter-spacing: -0.02em;
+  }
+
+  .hero h1 em { font-style: italic; color: var(--skills); }
+
+  .hero p {
+    font-size: 17px;
+    color: var(--mid);
+    line-height: 1.65;
+    max-width: 540px;
+  }
+
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 48px 80px;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 40px;
+    animation: fadeUp 0.5s 0.08s ease both;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    transition: box-shadow 0.2s, transform 0.2s;
+  }
+
+  .card:hover {
+    box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+    transform: translateY(-1px);
+  }
+
+  .card-dot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    margin-bottom: 14px;
+  }
+  .card.skills .card-dot  { background: var(--skills); }
+  .card.plugins .card-dot { background: var(--plugins); }
+  .card.commands .card-dot{ background: var(--commands); }
+
+  .card h3 {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 7px;
+  }
+  .card.skills h3  { color: var(--skills); }
+  .card.plugins h3 { color: var(--plugins); }
+  .card.commands h3{ color: var(--commands); }
+
+  .card p {
+    font-size: 13px;
+    color: var(--mid);
+    line-height: 1.6;
+    margin-bottom: 12px;
+  }
+
+  .card-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .card.skills .card-badge  { background: var(--skills-bg);  color: var(--skills); }
+  .card.plugins .card-badge { background: var(--plugins-bg); color: var(--plugins); }
+  .card.commands .card-badge{ background: var(--commands-bg);color: var(--commands); }
+
+  .table-container {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    animation: fadeUp 0.5s 0.16s ease both;
+  }
+
+  .table-header {
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .table-header h2 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--dark);
+  }
+
+  .table-header span { font-size: 12px; color: var(--light); }
+
+  .table-scroll { overflow-x: auto; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 640px;
+  }
+
+  thead tr { background: var(--bg); }
+
+  th {
+    padding: 13px 20px;
+    text-align: left;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  th:nth-child(1) { color: var(--light); width: 190px; }
+  th:nth-child(2) { color: var(--skills); }
+  th:nth-child(3) { color: var(--plugins); }
+  th:nth-child(4) { color: var(--commands); }
+
+  tbody tr {
+    border-bottom: 1px solid rgba(0,0,0,0.04);
+    transition: background 0.1s;
+  }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(0,0,0,0.015); }
+
+  td {
+    padding: 12px 20px;
+    font-size: 13.5px;
+    color: var(--dark);
+    line-height: 1.5;
+    vertical-align: top;
+  }
+
+  td:first-child {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--light);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    white-space: nowrap;
+  }
+
+  tr.sep td {
+    background: var(--bg);
+    padding: 7px 20px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--light);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 9px;
+    border-radius: 20px;
+    font-size: 11.5px;
+    font-weight: 500;
+  }
+  .pill::before {
+    content: '';
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .pill.yes     { background: rgba(90,122,94,0.12);  color: #3D6641; }
+  .pill.yes::before  { background: #5A7A5E; }
+  .pill.no      { background: rgba(180,60,60,0.09);  color: #8B3A3A; }
+  .pill.no::before   { background: #B44040; }
+  .pill.partial { background: rgba(160,120,60,0.10); color: #7A5C28; }
+  .pill.partial::before { background: #A07830; }
+
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 24px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--light);
+    background: var(--surface);
+  }
+
+  footer a { color: var(--skills); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 700px) {
+    nav, footer { padding-left: 20px; padding-right: 20px; }
+    .hero, main { padding-left: 20px; padding-right: 20px; }
+    .hero { padding-top: 40px; }
+    .cards { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="#">
+    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="40" height="40" rx="10" fill="#C96442"/>
+      <path d="M20 8L30 26H10L20 8Z" fill="white" opacity="0.92"/>
+      <path d="M12.5 27.5H27.5L24.5 33H15.5L12.5 27.5Z" fill="white" opacity="0.55"/>
+    </svg>
+    <span>Claude</span>
+  </a>
+  <span class="nav-tag">Feature Reference</span>
+</nav>
+
+<section class="hero">
+  <p class="hero-eyebrow">Documentation</p>
+  <h1>Skills, Plugins &amp;<br><em>Commands</em> — explained.</h1>
+  <p>Three distinct ways Claude can be extended and customized. Here's how they differ, when to use each, and what they're capable of.</p>
+</section>
+
+<main>
+
+  <div class="cards">
+    <div class="card skills">
+      <div class="card-dot"></div>
+      <h3>Skills</h3>
+      <p>Pre-configured internal workflows that guide Claude to handle specific tasks — like generating Word docs, PDFs, or slides — following best practices.</p>
+      <span class="card-badge">Internal · System</span>
+    </div>
+    <div class="card plugins">
+      <div class="card-dot"></div>
+      <h3>Plugins / Connectors</h3>
+      <p>Integrations that connect Claude to external services like Gmail, Google Calendar, Slack, or Asana — enabling real-world actions beyond the chat window.</p>
+      <span class="card-badge">External · Integration</span>
+    </div>
+    <div class="card commands">
+      <div class="card-dot"></div>
+      <h3>Commands</h3>
+      <p>Slash-prefix shortcuts typed directly in chat to trigger specific behaviors instantly — like /summarize, /translate, or /explain.</p>
+      <span class="card-badge">User · Chat Interface</span>
+    </div>
+  </div>
+
+  <div class="table-container">
+    <div class="table-header">
+      <h2>Detailed Comparison</h2>
+      <span>15 attributes</span>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Attribute</th>
+            <th>🧠 Skills</th>
+            <th>🔌 Plugins / Connectors</th>
+            <th>⚡ Commands</th>
+          </tr>
+        </thead>
+        <tbody>
+
+          <tr class="sep"><td colspan="4">Overview</td></tr>
+          <tr>
+            <td>What it is</td>
+            <td>Internal instruction sets that shape how Claude approaches a task</td>
+            <td>Third-party service integrations connected to Claude</td>
+            <td>Slash-prefix chat shortcuts for quick triggers</td>
+          </tr>
+          <tr>
+            <td>Initiated by</td>
+            <td>System / environment setup</td>
+            <td>User enabling in Settings → Integrations</td>
+            <td>User typing / in the chat input</td>
+          </tr>
+          <tr>
+            <td>Visible to user</td>
+            <td><span class="pill no">Not directly</span></td>
+            <td><span class="pill yes">Listed in Settings</span></td>
+            <td><span class="pill yes">Typed in chat</span></td>
+          </tr>
+
+          <tr class="sep"><td colspan="4">Behavior</td></tr>
+          <tr>
+            <td>How triggered</td>
+            <td>Automatically, based on task type (e.g. "make a docx")</td>
+            <td>Claude detects intent or user invokes action explicitly</td>
+            <td>User types a /command in the message box</td>
+          </tr>
+          <tr>
+            <td>Effect on Claude</td>
+            <td>Changes internal workflow and output quality / format</td>
+            <td>Grants Claude access to external data or actions</td>
+            <td>Runs a predefined prompt or behavior template</td>
+          </tr>
+          <tr>
+            <td>Persistence</td>
+            <td>Always active while configured</td>
+            <td>Active until disabled; scoped per session</td>
+            <td>One-shot per invocation</td>
+          </tr>
+
+          <tr class="sep"><td colspan="4">Capabilities</td></tr>
+          <tr>
+            <td>Accesses internet</td>
+            <td><span class="pill no">No</span></td>
+            <td><span class="pill yes">Yes</span></td>
+            <td><span class="pill no">No</span></td>
+          </tr>
+          <tr>
+            <td>Takes external actions</td>
+            <td><span class="pill no">No</span></td>
+            <td><span class="pill yes">Yes — send email, create tasks, etc.</span></td>
+            <td><span class="pill no">No</span></td>
+          </tr>
+          <tr>
+            <td>Creates files</td>
+            <td><span class="pill yes">Yes — .docx, .pdf, .pptx</span></td>
+            <td><span class="pill partial">Sometimes (e.g. Google Drive)</span></td>
+            <td><span class="pill no">No</span></td>
+          </tr>
+          <tr>
+            <td>User customizable</td>
+            <td><span class="pill no">Not directly</span></td>
+            <td><span class="pill yes">Connect / disconnect services</span></td>
+            <td><span class="pill partial">Varies by plan / interface</span></td>
+          </tr>
+
+          <tr class="sep"><td colspan="4">Examples</td></tr>
+          <tr>
+            <td>Services / use cases</td>
+            <td>Word docs, Excel, PDFs, PowerPoint, frontend design</td>
+            <td>Gmail, Google Calendar, Slack, Asana, Google Drive</td>
+            <td>/summarize, /translate, /explain, /brainstorm</td>
+          </tr>
+          <tr>
+            <td>Example prompt</td>
+            <td>"Create a Word report on climate change"</td>
+            <td>"Schedule a meeting tomorrow at 3 pm"</td>
+            <td>"/summarize [paste text here]"</td>
+          </tr>
+
+          <tr class="sep"><td colspan="4">Setup &amp; Access</td></tr>
+          <tr>
+            <td>Where to configure</td>
+            <td>Set by environment / system operator</td>
+            <td>Claude.ai → Settings → Integrations</td>
+            <td>Available in supported Claude.ai interfaces</td>
+          </tr>
+          <tr>
+            <td>Account tier required</td>
+            <td><span class="pill partial">Depends on deployment</span></td>
+            <td><span class="pill yes">Pro / Team / Enterprise</span></td>
+            <td><span class="pill partial">Varies by plan</span></td>
+          </tr>
+          <tr>
+            <td>Requires installation</td>
+            <td><span class="pill no">No</span></td>
+            <td><span class="pill yes">Yes — OAuth connection required</span></td>
+            <td><span class="pill no">No</span></td>
+          </tr>
+
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <span>© 2025 Anthropic · Claude Feature Reference</span>
+  <a href="https://claude.ai">claude.ai →</a>
+</footer>
+
+</body>
+</html>
